@@ -43,6 +43,7 @@ const EventSection = () => {
     name: "",
     price: "",
     totalQuantity: "",
+    visibleToAgent:true
   });
 
   const [editingCategory, setEditingCategory] = useState(null);
@@ -248,9 +249,14 @@ const EventSection = () => {
     }
   };
 
-  const handleCategoryChange = (e) => {
-    setCategoryForm({ ...categoryForm, [e.target.name]: e.target.value });
-  };
+const handleCategoryChange = (e) => {
+  const { name, value, type, checked } = e.target;
+
+  setCategoryForm((prev) => ({
+    ...prev,
+    [name]: type === "checkbox" ? checked : value,
+  }));
+};
 
   const createCategory = async () => {
     const { name, price, totalQuantity } = categoryForm;
@@ -284,6 +290,38 @@ const EventSection = () => {
       toast.error("Failed category");
     }
   };
+
+  const toggleCategoryVisibility = async (category) => {
+  const newVisibility = !(category.visibleToAgent ?? true);
+
+  try {
+    await axios.put(
+      `https://event-management-api-production-94b1.up.railway.app/api/admin/events/${categoryEventId}/categories/${category.id}`,
+      {
+        visibleToAgent: newVisibility,
+      },
+      {
+        headers: {
+          Authorization: `Bearer ${localStorage.getItem("token")}`,
+        },
+      }
+    );
+
+    toast.success(
+      newVisibility
+        ? "Ticket category enabled"
+        : "Ticket category disabled"
+    );
+
+    await openCategoryModal(categoryEventId);
+
+  } catch (err) {
+    toast.error(
+      err.response?.data?.message ||
+      "Failed to update category visibility"
+    );
+  }
+};
 
 // UPDATE CATEGORY QUANTITY
 const updateCategoryQuantity = async () => {
@@ -563,12 +601,49 @@ const updateCategoryQuantity = async () => {
             <input name="name" placeholder="Name" className="border p-2 w-full mb-2" onChange={handleCategoryChange} />
             <input name="price" placeholder="Price" className="border p-2 w-full mb-2" onChange={handleCategoryChange} />
             <input name="totalQuantity" placeholder="Total Quantity" className="border p-2 w-full mb-2" onChange={handleCategoryChange} />
+<div className="flex items-center justify-between border rounded-lg p-3 mb-3">
+  <div>
+    <p className="font-medium text-sm">
+      Show to Agent
+    </p>
 
+    <p className="text-xs text-gray-500">
+      {categoryForm.visibleToAgent
+        ? "Category is visible to agents"
+        : "Category is hidden from agents"}
+    </p>
+  </div>
+
+  <label className="relative inline-flex items-center cursor-pointer">
+    <input
+      type="checkbox"
+      name="visibleToAgent"
+      aria-label="Show to Agent"
+      checked={categoryForm.visibleToAgent}
+      onChange={handleCategoryChange}
+      className="sr-only peer"
+    />
+
+    <div className="
+      w-11 h-6 bg-gray-300 rounded-full
+      peer peer-checked:bg-green-600
+      peer-focus-visible:ring-2
+      peer-focus-visible:ring-green-400
+      after:content-['']
+      after:absolute after:top-[2px]
+      after:left-[2px]
+      after:bg-white after:rounded-full
+      after:h-5 after:w-5
+      after:transition-all
+      peer-checked:after:translate-x-full
+    "></div>
+  </label>
+</div>
             <button onClick={createCategory} className="bg-green-600 text-white px-3 py-2 w-full rounded">
               Create Category
             </button>
 
-          <div className="mt-4 max-h-60 overflow-auto">
+          {/* <div className="mt-4 max-h-60 overflow-auto">
   {categories.map((c) => (
     <div
       key={c.id}
@@ -607,6 +682,113 @@ const updateCategoryQuantity = async () => {
         >
           Add Quantity
         </button>
+      </div>
+    </div>
+  ))}
+</div> */}
+
+<div className="mt-4 max-h-60 overflow-auto">
+  {categories.map((c) => (
+    <div
+      key={c.id}
+      className="border p-3 mt-2 rounded-lg"
+    >
+      <div className="flex justify-between items-start">
+
+        {/* Category Details */}
+        <div>
+          <p className="font-semibold capitalize">
+            {c.name}
+          </p>
+
+          <p className="text-sm text-gray-600">
+            Price: ₹{c.price}
+          </p>
+
+          <p className="text-sm text-gray-600">
+            Total: {c.totalQuantity}
+          </p>
+
+          <p className="text-sm text-green-600 font-medium">
+            Available: {c.remainingQuantity}
+          </p>
+        </div>
+
+        {/* Category Actions */}
+        <div className="flex flex-col items-end gap-3">
+
+          {/* Existing Add Quantity Button */}
+          <button
+            onClick={() => {
+              setEditingCategory(c);
+              setEditQuantity("");
+            }}
+            disabled={!c.active}
+            className={`px-3 py-1 rounded text-sm ${
+              c.active
+                ? "bg-blue-600 text-white hover:bg-blue-700"
+                : "bg-gray-300 text-gray-500 cursor-not-allowed"
+            }`}
+          >
+            Add Quantity
+          </button>
+
+          {/* Enable / Disable Toggle */}
+          <div className="flex items-center gap-2">
+
+            <span
+              className={`text-xs font-medium ${
+                c.visibleToAgent !== false
+                  ? "text-green-600"
+                  : "text-gray-500"
+              }`}
+            >
+              {c.visibleToAgent !== false
+                ? "Enabled"
+                : "Disabled"}
+            </span>
+
+            <button
+              type="button"
+              role="switch"
+              aria-label={`Show ${c.name} to agents`}
+              aria-checked={c.visibleToAgent !== false}
+              onClick={() => toggleCategoryVisibility(c)}
+              className={`relative inline-flex h-6 w-11
+                items-center rounded-full transition-colors ${
+                  c.visibleToAgent !== false
+                    ? "bg-green-600"
+                    : "bg-gray-300"
+                }`}
+            >
+              <span
+                className={`inline-block h-4 w-4
+                  transform rounded-full bg-white
+                  transition-transform ${
+                    c.visibleToAgent !== false
+                      ? "translate-x-6"
+                      : "translate-x-1"
+                  }`}
+              />
+            </button>
+
+          </div>
+        </div>
+      </div>
+
+      {/* Visibility Status */}
+      <div className="border-t mt-3 pt-2">
+        <p
+          className={`text-xs ${
+            c.visibleToAgent !== false
+              ? "text-green-600"
+              : "text-gray-500"
+          }`}
+        >
+          {c.visibleToAgent !== false
+            ? "Visible to agents"
+            : "Hidden from agents"}
+        </p>
       </div>
     </div>
   ))}
