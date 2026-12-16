@@ -438,7 +438,7 @@ const clients = [
               <div className="space-y-4 text-gray-700">
                 <p>📍Event Guide Private limited Aspire Coworks,472/7,2nd & 3rd Floor ,Balaji Arcade,20th L Cross Rd,4th Block,Koramangala,Bengaluru-560095</p>
                 <p>📞 +91 9202332003</p>
-                <p>✉️ hg@eventguide.com</p>
+                <p>✉️ hg@eventguide.in</p>
               </div>
 
             </div>
