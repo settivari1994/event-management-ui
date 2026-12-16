@@ -188,6 +188,7 @@ const Organizer = () => {
     setSellEventId(eventId);
     setShowSellModal(true);
     setSelectedTickets([]);
+    setCategories([]);
     setUpiId("");
     setCoupons([]);
     setSelectedCoupon(null);
@@ -207,7 +208,9 @@ const Organizer = () => {
           },
         }
       );
-      setCategories(catRes.data);
+      setCategories(catRes.data.filter(
+        (category) => category.active !== false && category.visibleToAgent === true
+      ));
 
       // ===== UPI =====
       const upiRes = await axios.get(
@@ -579,6 +582,11 @@ const handleSellTickets = async () => {
             </select>
 
             <div className="max-h-48 overflow-auto space-y-2">
+              {categories.length === 0 && (
+                <p className="border border-dashed rounded-lg p-4 text-center text-sm text-gray-500">
+                  No ticket categories available for sale.
+                </p>
+              )}
               {categories.map((cat) => (
                 <div key={cat.id} className="flex justify-between border p-2 rounded">
 

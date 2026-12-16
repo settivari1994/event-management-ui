@@ -43,7 +43,7 @@ const EventSection = () => {
     name: "",
     price: "",
     totalQuantity: "",
-    visibleToAgent:true
+    visibleToAgent: true
   });
 
   const [editingCategory, setEditingCategory] = useState(null);
@@ -249,14 +249,14 @@ const EventSection = () => {
     }
   };
 
-const handleCategoryChange = (e) => {
-  const { name, value, type, checked } = e.target;
+  const handleCategoryChange = (e) => {
+    const { name, value, type, checked } = e.target;
 
-  setCategoryForm((prev) => ({
-    ...prev,
-    [name]: type === "checkbox" ? checked : value,
-  }));
-};
+    setCategoryForm((prev) => ({
+      ...prev,
+      [name]: type === "checkbox" ? checked : value,
+    }));
+  };
 
   const createCategory = async () => {
     const { name, price, totalQuantity } = categoryForm;
@@ -284,6 +284,7 @@ const handleCategoryChange = (e) => {
         name: "",
         price: "",
         totalQuantity: "",
+        visibleToAgent: true,
       });
 
     } catch {
@@ -292,86 +293,86 @@ const handleCategoryChange = (e) => {
   };
 
   const toggleCategoryVisibility = async (category) => {
-  const newVisibility = !(category.visibleToAgent ?? true);
+    const newVisibility = !(category.visibleToAgent ?? true);
 
-  try {
-    await axios.put(
-      `https://event-management-api-production-94b1.up.railway.app/api/admin/events/${categoryEventId}/categories/${category.id}`,
-      {
-        visibleToAgent: newVisibility,
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`,
+    try {
+      await axios.put(
+        `https://event-management-api-production-94b1.up.railway.app/api/admin/events/${categoryEventId}/categories/${category.id}`,
+        {
+          visibleToAgent: newVisibility,
         },
-      }
-    );
-
-    toast.success(
-      newVisibility
-        ? "Ticket category enabled"
-        : "Ticket category disabled"
-    );
-
-    await openCategoryModal(categoryEventId);
-
-  } catch (err) {
-    toast.error(
-      err.response?.data?.message ||
-      "Failed to update category visibility"
-    );
-  }
-};
-
-// UPDATE CATEGORY QUANTITY
-const updateCategoryQuantity = async () => {
-  if (!editingCategory) {
-    toast.error("No category selected");
-    return;
-  }
-
-  if (!editQuantity || Number(editQuantity) <= 0) {
-    toast.error("Enter a valid quantity");
-    return;
-  }
-
-  const additionalQuantity = Number(editQuantity);
-
-  // Current total + additional quantity
-  const newTotalQuantity =
-    Number(editingCategory.totalQuantity) + additionalQuantity;
-
-  try {
-    await axios.put(
-      `https://event-management-api-production-94b1.up.railway.app/api/admin/events/${categoryEventId}/categories/${editingCategory.id}`,
-      {
-        totalQuantity: newTotalQuantity
-      },
-      {
-        headers: {
-          Authorization: `Bearer ${localStorage.getItem("token")}`
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`,
+          },
         }
-      }
-    );
+      );
 
-    toast.success("Ticket quantity updated");
+      toast.success(
+        newVisibility
+          ? "Ticket category enabled"
+          : "Ticket category disabled"
+      );
 
-    // Close popup
-    setEditingCategory(null);
-    setEditQuantity("");
+      await openCategoryModal(categoryEventId);
 
-    // Refresh categories
-    await openCategoryModal(categoryEventId);
+    } catch (err) {
+      toast.error(
+        err.response?.data?.message ||
+        "Failed to update category visibility"
+      );
+    }
+  };
 
-  } catch (err) {
-    console.log(err);
+  // UPDATE CATEGORY QUANTITY
+  const updateCategoryQuantity = async () => {
+    if (!editingCategory) {
+      toast.error("No category selected");
+      return;
+    }
 
-    toast.error(
-      err.response?.data?.message ||
-      "Failed to update ticket quantity"
-    );
-  }
-};
+    if (!editQuantity || Number(editQuantity) <= 0) {
+      toast.error("Enter a valid quantity");
+      return;
+    }
+
+    const additionalQuantity = Number(editQuantity);
+
+    // Current total + additional quantity
+    const newTotalQuantity =
+      Number(editingCategory.totalQuantity) + additionalQuantity;
+
+    try {
+      await axios.put(
+        `https://event-management-api-production-94b1.up.railway.app/api/admin/events/${categoryEventId}/categories/${editingCategory.id}`,
+        {
+          totalQuantity: newTotalQuantity
+        },
+        {
+          headers: {
+            Authorization: `Bearer ${localStorage.getItem("token")}`
+          }
+        }
+      );
+
+      toast.success("Ticket quantity updated");
+
+      // Close popup
+      setEditingCategory(null);
+      setEditQuantity("");
+
+      // Refresh categories
+      await openCategoryModal(categoryEventId);
+
+    } catch (err) {
+      console.log(err);
+
+      toast.error(
+        err.response?.data?.message ||
+        "Failed to update ticket quantity"
+      );
+    }
+  };
 
   // ================= COUPON =================
   const openCouponModal = async (eventId) => {
@@ -477,8 +478,8 @@ const updateCategoryQuantity = async () => {
         <button
           onClick={() => setActiveTab("events")}
           className={`pb-3 px-2 font-semibold transition ${activeTab === "events"
-              ? "text-blue-600 border-b-2 border-blue-600"
-              : "text-gray-500 hover:text-gray-700"
+            ? "text-blue-600 border-b-2 border-blue-600"
+            : "text-gray-500 hover:text-gray-700"
             }`}
         >
           Events ({upcomingEvents.length})
@@ -487,8 +488,8 @@ const updateCategoryQuantity = async () => {
         <button
           onClick={() => setActiveTab("past")}
           className={`pb-3 px-2 font-semibold transition ${activeTab === "past"
-              ? "text-blue-600 border-b-2 border-blue-600"
-              : "text-gray-500 hover:text-gray-700"
+            ? "text-blue-600 border-b-2 border-blue-600"
+            : "text-gray-500 hover:text-gray-700"
             }`}
         >
           Past Events ({pastEvents.length})
@@ -598,33 +599,53 @@ const updateCategoryQuantity = async () => {
             <button onClick={() => setShowCategoryModal(false)} className="absolute top-2 right-2"><X /></button>
             <h2 className="font-bold mb-3">Ticket Categories</h2>
 
-            <input name="name" placeholder="Name" className="border p-2 w-full mb-2" onChange={handleCategoryChange} />
-            <input name="price" placeholder="Price" className="border p-2 w-full mb-2" onChange={handleCategoryChange} />
-            <input name="totalQuantity" placeholder="Total Quantity" className="border p-2 w-full mb-2" onChange={handleCategoryChange} />
-<div className="flex items-center justify-between border rounded-lg p-3 mb-3">
-  <div>
-    <p className="font-medium text-sm">
-      Show to Agent
-    </p>
+            <input
+              name="name"
+              placeholder="Name"
+              value={categoryForm.name}
+              className="border p-2 w-full mb-2"
+              onChange={handleCategoryChange}
+            />
 
-    <p className="text-xs text-gray-500">
-      {categoryForm.visibleToAgent
-        ? "Category is visible to agents"
-        : "Category is hidden from agents"}
-    </p>
-  </div>
+            <input
+              name="price"
+              placeholder="Price"
+              value={categoryForm.price}
+              className="border p-2 w-full mb-2"
+              onChange={handleCategoryChange}
+            />
 
-  <label className="relative inline-flex items-center cursor-pointer">
-    <input
-      type="checkbox"
-      name="visibleToAgent"
-      aria-label="Show to Agent"
-      checked={categoryForm.visibleToAgent}
-      onChange={handleCategoryChange}
-      className="sr-only peer"
-    />
+            <input
+              name="totalQuantity"
+              placeholder="Total Quantity"
+              value={categoryForm.totalQuantity}
+              className="border p-2 w-full mb-2"
+              onChange={handleCategoryChange}
+            />
+            <div className="flex items-center justify-between border rounded-lg p-3 mb-3">
+              <div>
+                <p className="font-medium text-sm">
+                  Show to Agent
+                </p>
 
-    <div className="
+                <p className="text-xs text-gray-500">
+                  {categoryForm.visibleToAgent
+                    ? "Category is visible to agents"
+                    : "Category is hidden from agents"}
+                </p>
+              </div>
+
+              <label className="relative inline-flex items-center cursor-pointer">
+                <input
+                  type="checkbox"
+                  name="visibleToAgent"
+                  aria-label="Show to Agent"
+                  checked={categoryForm.visibleToAgent}
+                  onChange={handleCategoryChange}
+                  className="sr-only peer"
+                />
+
+                <div className="
       w-11 h-6 bg-gray-300 rounded-full
       peer peer-checked:bg-green-600
       peer-focus-visible:ring-2
@@ -637,13 +658,13 @@ const updateCategoryQuantity = async () => {
       after:transition-all
       peer-checked:after:translate-x-full
     "></div>
-  </label>
-</div>
+              </label>
+            </div>
             <button onClick={createCategory} className="bg-green-600 text-white px-3 py-2 w-full rounded">
               Create Category
             </button>
 
-          {/* <div className="mt-4 max-h-60 overflow-auto">
+            {/* <div className="mt-4 max-h-60 overflow-auto">
   {categories.map((c) => (
     <div
       key={c.id}
@@ -687,184 +708,179 @@ const updateCategoryQuantity = async () => {
   ))}
 </div> */}
 
-<div className="mt-4 max-h-60 overflow-auto">
-  {categories.map((c) => (
-    <div
-      key={c.id}
-      className="border p-3 mt-2 rounded-lg"
-    >
-      <div className="flex justify-between items-start">
+            <div className="mt-4 max-h-60 overflow-auto">
+              {categories.map((c) => (
+                <div
+                  key={c.id}
+                  className="border p-3 mt-2 rounded-lg"
+                >
+                  <div className="flex justify-between items-start">
 
-        {/* Category Details */}
-        <div>
-          <p className="font-semibold capitalize">
-            {c.name}
-          </p>
+                    {/* Category Details */}
+                    <div>
+                      <p className="font-semibold capitalize">
+                        {c.name}
+                      </p>
 
-          <p className="text-sm text-gray-600">
-            Price: ₹{c.price}
-          </p>
+                      <p className="text-sm text-gray-600">
+                        Price: ₹{c.price}
+                      </p>
 
-          <p className="text-sm text-gray-600">
-            Total: {c.totalQuantity}
-          </p>
+                      <p className="text-sm text-gray-600">
+                        Total: {c.totalQuantity}
+                      </p>
 
-          <p className="text-sm text-green-600 font-medium">
-            Available: {c.remainingQuantity}
-          </p>
-        </div>
+                      <p className="text-sm text-green-600 font-medium">
+                        Available: {c.remainingQuantity}
+                      </p>
+                    </div>
 
-        {/* Category Actions */}
-        <div className="flex flex-col items-end gap-3">
+                    {/* Category Actions */}
+                    <div className="flex flex-col items-end gap-3">
 
-          {/* Existing Add Quantity Button */}
-          <button
-            onClick={() => {
-              setEditingCategory(c);
-              setEditQuantity("");
-            }}
-            disabled={!c.active}
-            className={`px-3 py-1 rounded text-sm ${
-              c.active
-                ? "bg-blue-600 text-white hover:bg-blue-700"
-                : "bg-gray-300 text-gray-500 cursor-not-allowed"
-            }`}
-          >
-            Add Quantity
-          </button>
+                      {/* Existing Add Quantity Button */}
+                      <button
+                        onClick={() => {
+                          setEditingCategory(c);
+                          setEditQuantity("");
+                        }}
+                        disabled={!c.active}
+                        className={`px-3 py-1 rounded text-sm ${c.active
+                            ? "bg-blue-600 text-white hover:bg-blue-700"
+                            : "bg-gray-300 text-gray-500 cursor-not-allowed"
+                          }`}
+                      >
+                        Add Quantity
+                      </button>
 
-          {/* Enable / Disable Toggle */}
-          <div className="flex items-center gap-2">
+                      {/* Enable / Disable Toggle */}
+                      <div className="flex items-center gap-2">
 
-            <span
-              className={`text-xs font-medium ${
-                c.visibleToAgent !== false
-                  ? "text-green-600"
-                  : "text-gray-500"
-              }`}
-            >
-              {c.visibleToAgent !== false
-                ? "Enabled"
-                : "Disabled"}
-            </span>
+                        <span
+                          className={`text-xs font-medium ${c.visibleToAgent !== false
+                              ? "text-green-600"
+                              : "text-gray-500"
+                            }`}
+                        >
+                          {c.visibleToAgent !== false
+                            ? "Enabled"
+                            : "Disabled"}
+                        </span>
 
-            <button
-              type="button"
-              role="switch"
-              aria-label={`Show ${c.name} to agents`}
-              aria-checked={c.visibleToAgent !== false}
-              onClick={() => toggleCategoryVisibility(c)}
-              className={`relative inline-flex h-6 w-11
-                items-center rounded-full transition-colors ${
-                  c.visibleToAgent !== false
-                    ? "bg-green-600"
-                    : "bg-gray-300"
-                }`}
-            >
-              <span
-                className={`inline-block h-4 w-4
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-label={`Show ${c.name} to agents`}
+                          aria-checked={c.visibleToAgent !== false}
+                          onClick={() => toggleCategoryVisibility(c)}
+                          className={`relative inline-flex h-6 w-11
+                items-center rounded-full transition-colors ${c.visibleToAgent !== false
+                              ? "bg-green-600"
+                              : "bg-gray-300"
+                            }`}
+                        >
+                          <span
+                            className={`inline-block h-4 w-4
                   transform rounded-full bg-white
-                  transition-transform ${
-                    c.visibleToAgent !== false
-                      ? "translate-x-6"
-                      : "translate-x-1"
-                  }`}
-              />
-            </button>
+                  transition-transform ${c.visibleToAgent !== false
+                                ? "translate-x-6"
+                                : "translate-x-1"
+                              }`}
+                          />
+                        </button>
 
-          </div>
-        </div>
-      </div>
+                      </div>
+                    </div>
+                  </div>
 
-      {/* Visibility Status */}
-      <div className="border-t mt-3 pt-2">
-        <p
-          className={`text-xs ${
-            c.visibleToAgent !== false
-              ? "text-green-600"
-              : "text-gray-500"
-          }`}
-        >
-          {c.visibleToAgent !== false
-            ? "Visible to agents"
-            : "Hidden from agents"}
-        </p>
-      </div>
-    </div>
-  ))}
-</div>
+                  {/* Visibility Status */}
+                  <div className="border-t mt-3 pt-2">
+                    <p
+                      className={`text-xs ${c.visibleToAgent !== false
+                          ? "text-green-600"
+                          : "text-gray-500"
+                        }`}
+                    >
+                      {c.visibleToAgent !== false
+                        ? "Visible to agents"
+                        : "Hidden from agents"}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
           </div>
         </div>
       )}
 
-      
+
 
       {editingCategory && (
-  <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
-    <div className="bg-white p-5 rounded-lg w-96 relative shadow-xl">
+        <div className="fixed inset-0 bg-black bg-opacity-40 flex items-center justify-center z-50">
+          <div className="bg-white p-5 rounded-lg w-96 relative shadow-xl">
 
-      <button
-        onClick={() => {
-          setEditingCategory(null);
-          setEditQuantity("");
-        }}
-        className="absolute top-2 right-2"
-      >
-        <X />
-      </button>
+            <button
+              onClick={() => {
+                setEditingCategory(null);
+                setEditQuantity("");
+              }}
+              className="absolute top-2 right-2"
+            >
+              <X />
+            </button>
 
-      <h3 className="font-bold text-lg mb-4">
-        Add Ticket Quantity
-      </h3>
+            <h3 className="font-bold text-lg mb-4">
+              Add Ticket Quantity
+            </h3>
 
-      <p className="mb-1">
-        Category:{" "}
-        <span className="font-semibold capitalize">
-          {editingCategory.name}
-        </span>
-      </p>
+            <p className="mb-1">
+              Category:{" "}
+              <span className="font-semibold capitalize">
+                {editingCategory.name}
+              </span>
+            </p>
 
-      <p className="text-sm text-gray-600">
-        Current Total: {editingCategory.totalQuantity}
-      </p>
+            <p className="text-sm text-gray-600">
+              Current Total: {editingCategory.totalQuantity}
+            </p>
 
-      <p className="text-sm text-green-600 mb-4">
-        Available: {editingCategory.remainingQuantity}
-      </p>
+            <p className="text-sm text-green-600 mb-4">
+              Available: {editingCategory.remainingQuantity}
+            </p>
 
-      <input
-        type="number"
-        min="1"
-        value={editQuantity}
-        onChange={(e) => setEditQuantity(e.target.value)}
-        placeholder="Enter additional quantity"
-        className="border p-2 w-full rounded mb-4"
-      />
+            <input
+              type="number"
+              min="1"
+              value={editQuantity}
+              onChange={(e) => setEditQuantity(e.target.value)}
+              placeholder="Enter additional quantity"
+              className="border p-2 w-full rounded mb-4"
+            />
 
-      <div className="flex justify-end gap-2">
+            <div className="flex justify-end gap-2">
 
-        <button
-          onClick={() => {
-            setEditingCategory(null);
-            setEditQuantity("");
-          }}
-          className="px-4 py-2 border rounded"
-        >
-          Cancel
-        </button>
+              <button
+                onClick={() => {
+                  setEditingCategory(null);
+                  setEditQuantity("");
+                }}
+                className="px-4 py-2 border rounded"
+              >
+                Cancel
+              </button>
 
-        <button
-          onClick={updateCategoryQuantity}
-          className="bg-blue-600 text-white px-4 py-2 rounded"
-        >
-          Add Quantity
-        </button>
+              <button
+                onClick={updateCategoryQuantity}
+                className="bg-blue-600 text-white px-4 py-2 rounded"
+              >
+                Add Quantity
+              </button>
 
-      </div>
+            </div>
 
-    </div>
-  </div>
-)}
+          </div>
+        </div>
+      )}
 
       {/* UPI MODAL */}
       {showUpiModal && (
